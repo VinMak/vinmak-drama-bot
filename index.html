@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Vinmak Productions — Drama Bot</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --gold:#D4A017;--gold2:#F5C842;--deep:#0A0A0F;--surface:#12121A;
+  --panel:#1A1A26;--border:#2E2E42;--accent:#C0392B;--accent2:#E74C3C;
+  --teal:#1ABC9C;--purple:#8E44AD;--text:#F0E6D3;--muted:#8A7F6E;
+  --green:#27AE60;--blue:#2980B9;
+}
+body{background:var(--deep);color:var(--text);font-family:'Nunito',sans-serif;min-height:100vh;overflow-x:hidden}
+.bg-anim{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.particle{position:absolute;border-radius:50%;animation:float linear infinite;opacity:0}
+@keyframes float{0%{transform:translateY(105vh) rotate(0deg);opacity:0}8%{opacity:.18}92%{opacity:.10}100%{transform:translateY(-120px) rotate(720deg);opacity:0}}
+.wrapper{position:relative;z-index:1;max-width:500px;margin:0 auto;padding:14px}
+
+/* SETUP */
+#setupScreen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+.setup-logo{width:88px;height:88px;margin:0 auto 14px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--accent),var(--purple));padding:3px;animation:spin 8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.setup-logo-inner{width:100%;height:100%;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:34px}
+.setup-brand{font-family:'Cinzel Decorative',serif;font-size:14px;color:var(--gold);letter-spacing:2px;line-height:1.5}
+.setup-sub{font-size:10px;color:var(--muted);letter-spacing:4px;font-weight:700;margin-bottom:20px}
+.setup-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px;width:100%;max-width:420px;margin-bottom:14px;text-align:left}
+.setup-card h2{font-size:11px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:2px;margin-bottom:10px}
+.free-badge{display:inline-block;background:rgba(39,174,96,.15);border:1px solid rgba(39,174,96,.3);color:var(--green);font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;margin-bottom:10px;letter-spacing:1px}
+.setup-steps{list-style:none;margin-bottom:14px}
+.setup-steps li{font-size:12px;color:var(--text);padding:7px 0;border-bottom:1px solid var(--border);line-height:1.6}
+.setup-steps li:last-child{border-bottom:none}
+.setup-steps strong{color:var(--gold2)}
+.setup-steps a{color:var(--teal);font-weight:800;text-decoration:none}
+.api-wrap{position:relative;margin-bottom:10px}
+.api-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px 46px 13px 14px;color:var(--text);font-family:'Nunito',sans-serif;font-size:13px;outline:none;transition:border-color .2s}
+.api-input:focus{border-color:var(--gold)}
+.eye-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;line-height:1}
+.save-btn{width:100%;padding:15px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--green),var(--teal));color:white;font-family:'Cinzel Decorative',serif;font-size:13px;cursor:pointer;box-shadow:0 4px 18px rgba(39,174,96,.3);transition:transform .15s}
+.save-btn:hover{transform:translateY(-2px)}
+.setup-note{font-size:11px;color:var(--muted);line-height:1.7;margin-top:8px;text-align:center}
+.setup-note b{color:var(--green)}
+
+/* MAIN APP */
+#mainApp{display:none}
+.header{text-align:center;padding:16px 0 12px;border-bottom:1px solid var(--border);margin-bottom:14px;position:relative}
+.logo-ring{width:68px;height:68px;margin:0 auto 9px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--accent),var(--purple));padding:3px;animation:spin 8s linear infinite}
+.logo-inner{width:100%;height:100%;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:24px}
+.brand{font-family:'Cinzel Decorative',serif;font-size:11px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;line-height:1.4}
+.brand span{display:block;font-size:9px;color:var(--muted);font-family:'Nunito',sans-serif;letter-spacing:3px;font-weight:600;margin-top:2px}
+.key-btn{position:absolute;top:16px;right:0;background:rgba(39,174,96,.12);border:1px solid rgba(39,174,96,.25);color:var(--green);font-size:10px;font-weight:800;padding:4px 8px;border-radius:20px;cursor:pointer;font-family:'Nunito',sans-serif}
+.status-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(39,174,96,.1);border:1px solid rgba(39,174,96,.2);color:var(--green);font-size:11px;padding:3px 10px;border-radius:20px;margin-top:6px;font-weight:700}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pdot 1.5s ease-in-out infinite}
+@keyframes pdot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+
+.tabs{display:flex;gap:3px;background:var(--surface);border-radius:12px;padding:4px;margin-bottom:14px;border:1px solid var(--border)}
+.tab{flex:1;padding:8px 2px;border-radius:8px;border:none;background:transparent;color:var(--muted);font-family:'Nunito',sans-serif;font-size:10px;font-weight:700;cursor:pointer;transition:all .2s;text-align:center;line-height:1.3}
+.tab.active{background:linear-gradient(135deg,var(--accent),var(--purple));color:white}
+
+.section{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+.sec-title{font-size:11px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:2px;margin-bottom:10px}
+label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px;margin-top:10px}
+label:first-of-type{margin-top:0}
+input[type=text],select,textarea{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-family:'Nunito',sans-serif;font-size:13px;outline:none;transition:border-color .2s;-webkit-appearance:none}
+input[type=text]:focus,select:focus,textarea:focus{border-color:var(--gold)}
+select option{background:var(--surface)}
+textarea{resize:none;min-height:68px;line-height:1.5}
+
+.theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.theme-btn{padding:8px 4px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:11px;font-weight:700;cursor:pointer;transition:all .2s;text-align:center;line-height:1.3}
+.theme-btn.sel{border-color:var(--gold);background:rgba(212,160,23,.15);color:var(--gold)}
+
+.clabel{font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:5px;margin-top:10px;display:block}
+.chap-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:3px}
+.chap-btn{padding:9px 4px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:12px;font-weight:800;cursor:pointer;transition:all .2s;text-align:center}
+.chap-btn.sel{border-color:var(--teal);background:rgba(26,188,156,.15);color:var(--teal)}
+.chap-note{font-size:10px;color:var(--muted);margin-top:7px;line-height:1.5;font-style:italic}
+
+.gen-btn{width:100%;padding:16px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--accent) 0%,var(--purple) 50%,var(--gold) 100%);color:white;font-family:'Cinzel Decorative',serif;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:1px;position:relative;overflow:hidden;margin-bottom:12px;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 20px rgba(192,57,43,.4)}
+.gen-btn:hover{transform:translateY(-2px)}
+.gen-btn:active{transform:scale(.97)}
+.gen-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+.loading{text-align:center;padding:28px 20px;display:none}
+.drum{font-size:40px;animation:beat .45s ease-in-out infinite alternate}
+@keyframes beat{0%{transform:scale(1)}100%{transform:scale(1.15)}}
+.loading-text{font-size:13px;color:var(--muted);margin-top:10px;font-weight:600}
+.progress-bar{width:100%;height:4px;background:var(--border);border-radius:4px;margin-top:14px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));border-radius:4px;animation:prog 6s ease-in-out infinite}
+@keyframes prog{0%{width:3%}70%{width:82%}100%{width:96%}}
+
+.story-header{background:linear-gradient(135deg,var(--accent),var(--purple));border-radius:12px;padding:14px;margin-bottom:12px;text-align:center}
+.story-title{font-family:'Cinzel Decorative',serif;font-size:15px;color:white;line-height:1.4}
+.story-meta{display:flex;justify-content:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.meta-tag{background:rgba(255,255,255,.2);color:white;font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px}
+
+.chap-nav{display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:none}
+.chap-nav::-webkit-scrollbar{display:none}
+.chap-pill{flex-shrink:0;padding:6px 11px;border-radius:20px;border:1px solid var(--border);background:var(--panel);color:var(--muted);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;transition:all .2s}
+.chap-pill.active{background:linear-gradient(135deg,var(--accent),var(--purple));border:none;color:white}
+
+.chapter-card,.peak-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px;display:none}
+.chapter-card.show,.peak-card.show{display:block}
+.peak-card{border-color:rgba(192,57,43,.4)}
+.chap-label{display:inline-flex;align-items:center;background:rgba(212,160,23,.13);border:1px solid rgba(212,160,23,.3);color:var(--gold);font-size:10px;font-weight:800;padding:3px 10px;border-radius:20px;margin-bottom:10px;letter-spacing:1px;text-transform:uppercase}
+.peak-label{background:rgba(192,57,43,.13);border-color:rgba(192,57,43,.35);color:var(--accent2)}
+.chap-title{font-family:'Cinzel Decorative',serif;font-size:13px;color:var(--gold2);margin-bottom:9px;line-height:1.4}
+.story-text{font-size:13px;line-height:1.9;color:var(--text);white-space:pre-wrap;word-break:break-word}
+.narrator-badge{background:rgba(26,188,156,.08);border:1px solid rgba(26,188,156,.25);color:var(--teal);font-size:11px;font-weight:700;padding:9px 12px;border-radius:8px;margin-bottom:10px;font-style:italic;line-height:1.6}
+.cliffhanger{background:rgba(192,57,43,.09);border-left:3px solid var(--accent2);padding:10px 12px;border-radius:0 8px 8px 0;margin-top:12px}
+.cliff-label{font-size:10px;font-weight:800;color:var(--accent2);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px}
+.cliff-text{font-size:12px;color:var(--text);font-style:italic;line-height:1.6}
+.nav-btns{display:flex;gap:8px;margin-top:12px}
+.nav-btn{flex:1;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;cursor:pointer;transition:all .2s}
+.nav-btn:disabled{opacity:.22;cursor:not-allowed}
+.nav-btn.nxt{background:linear-gradient(135deg,var(--accent),var(--purple));border:none;color:white}
+
+.action-row{display:flex;gap:8px;margin-bottom:12px}
+.action-btn{flex:1;padding:11px 5px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--muted);font-family:'Nunito',sans-serif;font-size:11px;font-weight:800;cursor:pointer;transition:all .2s;text-align:center}
+.action-btn.grn{background:linear-gradient(135deg,var(--teal),var(--blue));border:none;color:white}
+
+.tone-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.tone-name{font-size:13px;font-weight:800;color:var(--gold);margin-bottom:5px}
+.tone-desc{font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:8px}
+.tone-sample{background:var(--surface);border-radius:8px;padding:10px;font-size:12px;color:var(--text);font-style:italic;line-height:1.6;border-left:3px solid var(--teal)}
+.rec{display:inline-block;font-size:9px;font-weight:800;padding:2px 7px;border-radius:20px;margin-left:6px;background:rgba(192,57,43,.2);color:var(--accent2);text-transform:uppercase;letter-spacing:1px}
+.prompt-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;font-size:11px;line-height:1.7;color:var(--text);white-space:pre-wrap;word-break:break-word;max-height:360px;overflow-y:auto}
+.copy-btn{width:100%;padding:12px;border:1px solid var(--gold);border-radius:8px;background:rgba(212,160,23,.1);color:var(--gold);font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer;margin-top:8px;transition:all .2s}
+.error-box{background:rgba(192,57,43,.12);border:1px solid rgba(192,57,43,.35);border-radius:10px;padding:12px;color:var(--accent2);font-size:12px;line-height:1.7;display:none;margin-bottom:10px}
+.info-box{background:rgba(26,188,156,.07);border:1px solid rgba(26,188,156,.2);border-radius:10px;padding:12px;color:var(--teal);font-size:12px;line-height:1.7;margin-bottom:12px}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.footer{text-align:center;padding:8px 0 24px;font-size:10px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="bg-anim" id="bgAnim"></div>
+
+<!-- SETUP SCREEN -->
+<div id="setupScreen">
+  <div class="setup-logo"><div class="setup-logo-inner">🎬</div></div>
+  <div class="setup-brand">Vinmak Productions</div>
+  <div class="setup-sub">Drama Bot · Movie Maker · v4.0</div>
+  <div class="setup-card">
+    <h2>🔑 Enter Your Gemini API Key</h2>
+    <div class="free-badge">✅ 100% FREE — No Credit Card Needed</div>
+    <ul class="setup-steps">
+      <li><strong>Step 1:</strong> Open <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a></li>
+      <li><strong>Step 2:</strong> Sign in with your Google account</li>
+      <li><strong>Step 3:</strong> Tap <strong>"Create API Key"</strong></li>
+      <li><strong>Step 4:</strong> Copy the key and paste below</li>
+    </ul>
+    <div class="api-wrap">
+      <input class="api-input" type="password" id="apiKeyInput" placeholder="AIzaSy..." autocomplete="off" spellcheck="false">
+      <button class="eye-btn" onclick="toggleEye()" id="eyeBtn">👁️</button>
+    </div>
+    <button class="save-btn" onclick="saveKey()">🚀 START DRAMA BOT — FREE</button>
+    <p class="setup-note"><b>🔒 Key stored only on your device. Never shared.</b><br>Free: 1,500 stories/day · No credit card needed</p>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp">
+<div class="wrapper">
+  <div class="header">
+    <div class="logo-ring"><div class="logo-inner">🎬</div></div>
+    <div class="brand">Vinmak Productions<span>Drama Bot · Gemini AI (Free)</span></div>
+    <button class="key-btn" onclick="changeKey()">🔑 Key</button>
+    <div class="status-pill"><div class="dot"></div> Gemini AI · Free · African Stories</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('create')">✍️ Create</button>
+    <button class="tab" onclick="switchTab('story')">📖 Story</button>
+    <button class="tab" onclick="switchTab('narrator')">🎙️ Narrator</button>
+    <button class="tab" onclick="switchTab('prompt')">🔮 Prompt</button>
+  </div>
+
+  <!-- CREATE TAB -->
+  <div id="tab-create">
+    <div class="info-box">💡 Fill in your story settings then tap <strong>Generate Story</strong>. Powered by Google Gemini AI — completely free!</div>
+    <div class="section">
+      <div class="sec-title">📖 Story Setup</div>
+      <label>Story Title / Idea (optional)</label>
+      <input type="text" id="storyIdea" placeholder="e.g. The Curse of Abagusii Highlands...">
+      <label>Main Theme</label>
+      <div class="theme-grid">
+        <button class="theme-btn sel" onclick="selTheme(this,'Hidden Identity')">🎭 Hidden Identity</button>
+        <button class="theme-btn" onclick="selTheme(this,'Superstition & Curses')">🪄 Superstition</button>
+        <button class="theme-btn" onclick="selTheme(this,'Romance & Betrayal')">💔 Romance</button>
+        <button class="theme-btn" onclick="selTheme(this,'Crime & Revenge')">🔪 Crime</button>
+        <button class="theme-btn" onclick="selTheme(this,'Fantasy & Spirits')">👁️ Fantasy</button>
+        <button class="theme-btn" onclick="selTheme(this,'Action & War')">⚔️ Action</button>
+        <button class="theme-btn" onclick="selTheme(this,'Forbidden Love')">🌹 Forbidden</button>
+        <button class="theme-btn" onclick="selTheme(this,'Political Intrigue')">👑 Politics</button>
+        <button class="theme-btn" onclick="selTheme(this,'Village Drama')">🏡 Village</button>
+      </div>
+      <label>Sub-Theme</label>
+      <select id="subTheme">
+        <option value="">— None —</option>
+        <option>Witchcraft & Juju</option><option>Family Secrets</option>
+        <option>Wealth & Greed</option><option>Ancestral Prophecy</option>
+        <option>Twin Destinies</option><option>Shapeshifting / Werewolf</option>
+        <option>Nairobi Underworld</option><option>Coastal Swahili Magic</option>
+        <option>Revenge After Years</option><option>Lost Royalty</option>
+        <option>Betrayal by Blood</option><option>Love Triangle</option>
+        <option>Possessed by Ancestors</option><option>Child Swap at Birth</option>
+        <option>Secret Society</option><option>Rags to Riches</option>
+        <option>Jealous Co-Wife</option><option>Forbidden Forest</option>
+      </select>
+      <label>Setting / Location</label>
+      <select id="setting">
+        <option>Kisii Highlands</option><option>Nairobi Streets</option>
+        <option>Mombasa Coast</option><option>Remote Village — Nyanza</option>
+        <option>Rift Valley Farmlands</option><option>Mount Kenya Foothills</option>
+        <option>Ancient African Kingdom</option><option>Urban Slum (Mathare / Kibera)</option>
+        <option>Safari Wilderness</option><option>Diaspora — African in Europe</option>
+        <option>Lamu Island</option><option>Kakamega Forest</option>
+        <option>Turkana Lakeside</option><option>Eldoret Highlands</option>
+      </select>
+      <label>Narrator Style</label>
+      <select id="narratorStyle">
+        <option value="bongo">Bongo Simulizi — Deep & Dramatic</option>
+        <option value="grandmother">Bibi Mzee — Wise Village Elder</option>
+        <option value="thriller">Thriller Noir — Dark & Suspenseful</option>
+        <option value="supernatural">Supernatural — Haunting & Eerie</option>
+        <option value="romance">Romance — Tender & Poetic</option>
+        <option value="action">Action — Fast-paced & Intense</option>
+      </select>
+      <label>Extra Instructions (optional)</label>
+      <textarea id="extraInstructions" placeholder="e.g. Include a witch doctor, shocking twist at the end, set during a heavy storm..."></textarea>
+    </div>
+
+    <div class="section">
+      <div class="sec-title">📚 Chapters to Generate</div>
+      <span class="clabel">Short Story (1–3)</span>
+      <div class="chap-grid">
+        <button class="chap-btn sel" onclick="selChap(this,1)">1</button>
+        <button class="chap-btn" onclick="selChap(this,2)">2</button>
+        <button class="chap-btn" onclick="selChap(this,3)">3</button>
+      </div>
+      <span class="clabel">Mini-Series (4–8)</span>
+      <div class="chap-grid">
+        <button class="chap-btn" onclick="selChap(this,4)">4</button>
+        <button class="chap-btn" onclick="selChap(this,5)">5</button>
+        <button class="chap-btn" onclick="selChap(this,6)">6</button>
+        <button class="chap-btn" onclick="selChap(this,7)">7</button>
+        <button class="chap-btn" onclick="selChap(this,8)">8</button>
+      </div>
+      <span class="clabel">Full Season (9–15)</span>
+      <div class="chap-grid">
+        <button class="chap-btn" onclick="selChap(this,9)">9</button>
+        <button class="chap-btn" onclick="selChap(this,10)">10</button>
+        <button class="chap-btn" onclick="selChap(this,11)">11</button>
+        <button class="chap-btn" onclick="selChap(this,12)">12</button>
+        <button class="chap-btn" onclick="selChap(this,13)">13</button>
+      </div>
+      <div class="chap-grid">
+        <button class="chap-btn" onclick="selChap(this,14)">14</button>
+        <button class="chap-btn" onclick="selChap(this,15)">15</button>
+      </div>
+      <span class="clabel">Epic Drama (16–25)</span>
+      <div class="chap-grid">
+        <button class="chap-btn" onclick="selChap(this,16)">16</button>
+        <button class="chap-btn" onclick="selChap(this,18)">18</button>
+        <button class="chap-btn" onclick="selChap(this,20)">20</button>
+        <button class="chap-btn" onclick="selChap(this,22)">22</button>
+        <button class="chap-btn" onclick="selChap(this,25)">25</button>
+      </div>
+      <div class="chap-note" id="chapNote">⚡ 1 chapter — Full pilot episode.</div>
+    </div>
+
+    <div class="error-box" id="errorBox"></div>
+    <button class="gen-btn" id="genBtn" onclick="generateStory()">🎬 GENERATE STORY — FREE</button>
+    <div class="loading" id="loadingDiv">
+      <div class="drum">🥁</div>
+      <div class="loading-text" id="loadingText">Consulting the ancestors...</div>
+      <div class="progress-bar"><div class="progress-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- STORY TAB -->
+  <div id="tab-story" style="display:none">
+    <div id="storyPlaceholder" style="text-align:center;padding:50px 20px;color:var(--muted)">
+      <div style="font-size:52px;margin-bottom:14px">📜</div>
+      <div style="font-size:14px;font-weight:700;margin-bottom:6px">No story yet</div>
+      <div style="font-size:12px">Go to Create tab and generate your first story</div>
+    </div>
+    <div id="storyOutput"></div>
+  </div>
+
+  <!-- NARRATOR TAB -->
+  <div id="tab-narrator" style="display:none">
+    <div class="section">
+      <div class="sec-title">🎙️ Audio Narrator Prompts</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.6">Copy these into <strong style="color:var(--gold)">Google AI Studio TTS</strong> or <strong style="color:var(--gold)">ElevenLabs</strong> for professional audio narration.</div>
+    </div>
+    <div class="tone-card">
+      <div class="tone-name">🔥 Bongo Simulizi — Deep Narrator <span class="rec">Best</span></div>
+      <div class="tone-desc">Deep, authoritative, warm East African storytelling.</div>
+      <div class="tone-sample" id="t1">You are a master Bongo Simulizi narrator for Vinmak Productions. Speak in a deep, resonant Swahili storytelling voice — authoritative yet warm, with dramatic pauses before shocking reveals. Your tone feels like a respected village elder gathering children around a fire at night. Breathe slowly before cliffhangers. Pace: 90 WPM. Emotion intensity: 80%. Voice age: 45–55 years, deep masculine.</div>
+      <button class="copy-btn" onclick="cpTone('t1',this)">📋 Copy Prompt</button>
+    </div>
+    <div class="tone-card">
+      <div class="tone-name">👁️ Supernatural Horror</div>
+      <div class="tone-desc">Eerie, whispering tone for spirits, curses and witchcraft.</div>
+      <div class="tone-sample" id="t2">You are a supernatural horror narrator for Vinmak Productions. Speak in a low, slightly whispering voice that builds dread gradually. Pronounce Swahili spirit names with reverence. Pause 2 full seconds before any spirit reveal. Pace: 75 WPM. Fear 70%, awe 30%. Never rush — silence amplifies terror.</div>
+      <button class="copy-btn" onclick="cpTone('t2',this)">📋 Copy Prompt</button>
+    </div>
+    <div class="tone-card">
+      <div class="tone-name">💔 Romance Drama</div>
+      <div class="tone-desc">Tender, emotional, poetic. For love and heartbreak stories.</div>
+      <div class="tone-sample" id="t3">You are a romance drama narrator for Vinmak Productions. Your voice is warm, gentle, emotionally present. When describing love, slow down. When betrayal occurs, let pain crack through. Pace: 95 WPM normal, 70 WPM for emotional peaks. Slight East African lilt. Vulnerability 60%, warmth 40%.</div>
+      <button class="copy-btn" onclick="cpTone('t3',this)">📋 Copy Prompt</button>
+    </div>
+    <div class="tone-card">
+      <div class="tone-name">⚔️ Action / Crime</div>
+      <div class="tone-desc">Sharp, urgent, gritty. For crime and Nairobi street stories.</div>
+      <div class="tone-sample" id="t4">You are a hard-boiled crime narrator for Vinmak Productions. Your voice is sharp, clipped, always on edge. Action scenes: 120 WPM. Suspense: 80 WPM, lower pitch. Never sound comfortable. Sound like Nairobi streets have taught you hard lessons.</div>
+      <button class="copy-btn" onclick="cpTone('t4',this)">📋 Copy Prompt</button>
+    </div>
+    <div class="tone-card">
+      <div class="tone-name">🌙 Bibi Mzee — Village Elder</div>
+      <div class="tone-desc">Warm, wise storytelling by firelight. For folklore and family drama.</div>
+      <div class="tone-sample" id="t5">You are Bibi Mzee — a wise village grandmother narrator for Vinmak Productions. Your voice carries warmth of a woman who has seen everything. Tell stories like fires burn — slowly, purposefully. Add gentle tongue clicks before moral revelations. Pace: 85 WPM. Warmth: 90%.</div>
+      <button class="copy-btn" onclick="cpTone('t5',this)">📋 Copy Prompt</button>
+    </div>
+  </div>
+
+  <!-- PROMPT TAB -->
+  <div id="tab-prompt" style="display:none">
+    <div class="section">
+      <div class="sec-title">🔮 Last AI Prompt Used</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Exact prompt sent to Gemini AI. Paste into any AI tool to remix.</div>
+    </div>
+    <div id="promptDisplay" class="prompt-box" style="min-height:120px;color:var(--muted);font-style:italic">Generate a story first to see the prompt here...</div>
+    <button class="copy-btn" id="cpPromptBtn" onclick="cpPrompt()" style="display:none">📋 Copy Full Prompt</button>
+  </div>
+
+  <div class="footer">© 2025 Vinmak Productions · Drama Bot v4.0 · Powered by Google Gemini AI (Free)</div>
+</div>
+</div>
+
+<script>
+(function(){
+  const bg=document.getElementById('bgAnim');
+  const cols=['#D4A017','#C0392B','#8E44AD','#1ABC9C','#E67E22','#F5C842'];
+  for(let i=0;i<20;i++){
+    const p=document.createElement('div');p.className='particle';
+    const s=Math.random()*7+3;
+    p.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;background:${cols[i%cols.length]};animation-duration:${Math.random()*22+14}s;animation-delay:${Math.random()*16}s`;
+    bg.appendChild(p);
+  }
+})();
+
+let API_KEY=localStorage.getItem('vmk_key')||'';
+let selectedTheme='Hidden Identity';
+let selectedChaps=1;
+let lastPrompt='';
+let storyData=null;
+
+if(API_KEY&&API_KEY.startsWith('AIza'))showMain();
+
+function toggleEye(){
+  const i=document.getElementById('apiKeyInput'),b=document.getElementById('eyeBtn');
+  i.type=i.type==='password'?'text':'password';
+  b.textContent=i.type==='password'?'👁️':'🙈';
+}
+function saveKey(){
+  const k=document.getElementById('apiKeyInput').value.trim();
+  if(!k){alert('Please paste your Gemini API key.');return;}
+  if(!k.startsWith('AIza')){alert('Invalid key.\nGemini keys start with "AIza..."');return;}
+  API_KEY=k;localStorage.setItem('vmk_key',k);showMain();
+}
+function showMain(){
+  document.getElementById('setupScreen').style.display='none';
+  document.getElementById('mainApp').style.display='block';
+}
+function changeKey(){
+  if(!confirm('Change your API key?'))return;
+  localStorage.removeItem('vmk_key');API_KEY='';
+  document.getElementById('mainApp').style.display='none';
+  document.getElementById('setupScreen').style.display='flex';
+  document.getElementById('apiKeyInput').value='';
+}
+function selTheme(el,t){
+  document.querySelectorAll('.theme-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');selectedTheme=t;
+}
+const CN={1:'⚡ 1 chapter — Full pilot.',2:'⚡ 2 chapters — Pilot + Ep.2.',3:'📺 3 chapters — Short mini-story.',4:'📺 4 — Mini-series starter.',5:'📺 5 — Full mini-series.',6:'🎬 6 — Extended episode.',7:'🎬 7 — Weekly series.',8:'🎬 8 — Series with major twists.',9:'🏆 9 — Full season.',10:'🏆 10 — Classic 10-ep season.',11:'🏆 11 chapters.',12:'🏆 12 — Premium season.',13:'🏆 13 — DramaBox season.',14:'🏆 14 chapters.',15:'🏆 15 chapters.',16:'⭐ Epic 16 chapters.',18:'⭐ Epic 18 chapters.',20:'⭐ Epic 20 chapters.',22:'⭐ Epic 22 chapters.',25:'👑 MEGA SAGA — 25 chapters.'};
+function selChap(el,n){
+  document.querySelectorAll('.chap-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');selectedChaps=n;
+  document.getElementById('chapNote').textContent=CN[n]||n+' chapters.';
+}
+function switchTab(n){
+  ['create','story','narrator','prompt'].forEach(t=>document.getElementById('tab-'+t).style.display=t===n?'block':'none');
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['create','story','narrator','prompt'][i]===n));
+}
+const LM=['Consulting the ancestors...','Gathering village whispers...','Lighting the storytelling fire...','Weaving drama from the spirits...','The narrator awakens...','Sharpening the plot twist...','Adding African magic...','Calling upon the elders...','The story is taking shape...'];
+function showLoading(on){
+  document.getElementById('loadingDiv').style.display=on?'block':'none';
+  document.getElementById('genBtn').disabled=on;
+  if(on){let i=0;window._li=setInterval(()=>{document.getElementById('loadingText').textContent=LM[i++%LM.length];},2500);}
+  else clearInterval(window._li);
+}
+function showError(msg){
+  const b=document.getElementById('errorBox');
+  b.innerHTML='⚠️ '+msg;b.style.display='block';
+  setTimeout(()=>b.style.display='none',15000);
+}
+
+async function generateStory(){
+  if(!API_KEY){showError('No API key. Tap 🔑 Key to add your Gemini key.');return;}
+  document.getElementById('errorBox').style.display='none';
+  const idea=document.getElementById('storyIdea').value.trim();
+  const sub=document.getElementById('subTheme').value;
+  const setting=document.getElementById('setting').value;
+  const ns=document.getElementById('narratorStyle').value;
+  const extra=document.getElementById('extraInstructions').value.trim();
+  const n=selectedChaps;
+  const nsMap={bongo:'Bongo Simulizi deep authoritative warm East African voice',grandmother:'Bibi Mzee wise village elder grandmother gentle and full of ancient wisdom',thriller:'Dark Thriller Noir gritty suspenseful hard-boiled Nairobi street style',supernatural:'Supernatural Horror eerie whispering haunting tone that builds dread',romance:'Romance Drama tender emotional poetic and vulnerable',action:'Action Intensity sharp urgent pulse-pounding and relentless'};
+  const chapRule=n<=5?`Generate ALL ${n} chapters FULLY. Each chapter minimum 550 words.`:n<=12?`Generate first 4 chapters FULLY (each 550+ words). For chapters 5–${n} write a detailed 100-word EPISODE SUMMARY.`:`Generate first 3 chapters FULLY (each 550+ words). For chapters 4–${n} write an 80-word EPISODE SUMMARY.`;
+
+  const prompt=`You are the VINMAK PRODUCTIONS Drama Bot — Africa's premier story generator in DramaBox and Bongo Simulizi style.
+
+Create a cinematic African drama in SWAHILI mixed with English (Sheng allowed for urban settings).
+
+STORY DETAILS:
+- Main Theme: ${selectedTheme}
+- Sub-Theme: ${sub||'None'}
+- Setting: ${setting}
+- Narrator Style: ${nsMap[ns]}
+- Title Idea: ${idea||'Create a powerful dramatic Swahili title'}
+- Chapters: ${n}
+${extra?'- Special Instructions: '+extra:''}
+
+STRUCTURE:
+1. PEAK SCENE — most shocking dramatic moment (150–200 words, in medias res)
+2. Chapter 1 includes NARRATOR INTRO: greet viewers warmly, ask "Mnaangalia kutoka wapi leo?" urge likes subscribes and shares for Vinmak Productions
+3. ${chapRule}
+4. Every chapter ends with a gripping CLIFFHANGER
+
+CULTURE: Include African proverbs (methali), cultural details (food/clothing/traditions), vivid sensory descriptions, morally complex characters, shocking plot twists.
+
+Respond ONLY with valid JSON, no markdown, no text outside JSON:
+{"title":"Swahili story title","tagline":"One powerful tagline","theme":"${selectedTheme}","setting":"${setting}","totalChapters":${n},"peakScene":"Dramatic opening 150–200 words","chapters":[{"number":1,"title":"Chapter title in Swahili","narratorIntro":"Narrator greeting 80–100 words","content":"Full chapter minimum 550 words","cliffhanger":"Cliffhanger 50–80 words"}]}`;
+
+  lastPrompt=prompt;
+  document.getElementById('promptDisplay').textContent=prompt;
+  document.getElementById('cpPromptBtn').style.display='block';
+  showLoading(true);
+
+  // Direct Gemini API call — works perfectly from GitHub Pages (HTTPS)
+  const url=`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${API_KEY}`;
+
+  try{
+    const res=await fetch(url,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        contents:[{parts:[{text:prompt}]}],
+        generationConfig:{
+          temperature:0.95,
+          maxOutputTokens:8192,
+          responseMimeType:'application/json'
+        }
+      })
+    });
+    const data=await res.json();
+    showLoading(false);
+
+    if(!res.ok){
+      const e=data.error?.message||'Unknown error';
+      if(res.status===400&&(e.includes('API_KEY')||e.includes('key')))
+        showError('Invalid Gemini key. Go to <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--gold)">aistudio.google.com/apikey</a> and create a new key.');
+      else if(res.status===403)
+        showError('Key not authorised. Make sure you enabled the Gemini API at aistudio.google.com');
+      else if(res.status===429)
+        showError('Rate limit reached. Wait 1 minute then try again, or choose fewer chapters.');
+      else
+        showError('Gemini Error ('+res.status+'): '+e);
+      return;
+    }
+
+    let raw='';
+    try{raw=data.candidates[0].content.parts[0].text;}
+    catch(e){showError('Unexpected response. Please try again.');return;}
+
+    let story;
+    try{
+      let c=raw.replace(/```json|```/gi,'').trim();
+      if(!c.endsWith('}')){
+        const l=c.lastIndexOf('}');
+        if(l>0){
+          c=c.substring(0,l+1);
+          const ob=(c.match(/\[/g)||[]).length-(c.match(/\]/g)||[]).length;
+          const cb=(c.match(/\{/g)||[]).length-(c.match(/\}/g)||[]).length;
+          for(let i=0;i<ob;i++)c+=']';
+          for(let i=0;i<cb;i++)c+='}';
+        }
+      }
+      story=JSON.parse(c);
+    }catch(e){showError('Parse error. Try again or reduce chapters. ('+e.message+')');return;}
+
+    storyData=story;renderStory(story);switchTab('story');
+
+  }catch(err){
+    showLoading(false);
+    // Specific error for CORS / local file issue
+    if(err.message.includes('fetch')||err.message.includes('Failed')||err.message.includes('Network')){
+      showError('⚠️ This app must be hosted online to work (not opened as a local file).<br>Please upload to GitHub Pages and open the GitHub link. See README for instructions.');
+    }else{
+      showError('Error: '+err.message);
+    }
+  }
+}
+
+function renderStory(s){
+  const out=document.getElementById('storyOutput');
+  document.getElementById('storyPlaceholder').style.display='none';
+  const chs=s.chapters||[];
+  const tl=s.totalChapters>chs.length?`${chs.length} full + ${s.totalChapters-chs.length} summaries`:`${chs.length} chapters`;
+  let pills='<div class="chap-nav"><button class="chap-pill active" id="pill-peak" onclick="showChap(-1)">⚡ Peak</button>';
+  chs.forEach((_,i)=>{pills+=`<button class="chap-pill" id="pill-${i}" onclick="showChap(${i})">Ch.${i+1}</button>`;});
+  pills+='</div>';
+  let html=`<div class="story-header"><div class="story-title">${x(s.title||'Hadithi Yetu')}</div><div style="font-size:12px;color:rgba(255,255,255,.8);margin-top:5px;font-style:italic">"${x(s.tagline||'')}"</div><div class="story-meta"><span class="meta-tag">${x(s.theme||'')}</span><span class="meta-tag">${x(s.setting||'')}</span><span class="meta-tag">${tl}</span><span class="meta-tag">Vinmak Productions</span></div></div>${pills}<div class="peak-card show" id="card-peak"><div class="chap-label peak-label">⚡ Peak Scene</div><div class="story-text">${x(s.peakScene||'')}</div></div>`;
+  chs.forEach((ch,i)=>{
+    html+=`<div class="chapter-card" id="card-ch-${i}"><div class="chap-label">📖 Sehemu ${ch.number}</div><div class="chap-title">${x(ch.title||'')}</div>${ch.narratorIntro?`<div class="narrator-badge">🎙️ ${x(ch.narratorIntro)}</div>`:''}<div class="story-text">${x(ch.content||'')}</div>${ch.cliffhanger?`<div class="cliffhanger"><div class="cliff-label">🔥 Cliffhanger</div><div class="cliff-text">${x(ch.cliffhanger)}</div></div>`:''}<div class="nav-btns"><button class="nav-btn" onclick="showChap(${i-1})" ${i===0?'disabled':''}>← Nyuma</button><button class="nav-btn nxt" onclick="showChap(${i+1})" ${i===chs.length-1?'disabled':''}>Mbele →</button></div></div>`;
+  });
+  html+=`<div class="action-row"><button class="action-btn grn" onclick="switchTab('create')">🔄 New Story</button><button class="action-btn" onclick="switchTab('narrator')">🎙️ Audio</button><button class="action-btn" onclick="cpStory()">📋 Copy</button></div><div class="footer">© Vinmak Productions · Gemini AI</div>`;
+  out.innerHTML=html;showChap(-1);
+}
+
+function showChap(idx){
+  document.getElementById('card-peak').classList.toggle('show',idx===-1);
+  (storyData?.chapters||[]).forEach((_,i)=>{const c=document.getElementById('card-ch-'+i);if(c)c.classList.toggle('show',i===idx);});
+  document.querySelectorAll('.chap-pill').forEach(p=>p.classList.remove('active'));
+  const ap=idx===-1?document.getElementById('pill-peak'):document.getElementById('pill-'+idx);
+  if(ap){ap.classList.add('active');ap.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});}
+  document.getElementById('storyOutput').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function x(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function cpTone(id,btn){navigator.clipboard.writeText(document.getElementById(id).textContent).then(()=>{btn.textContent='✅ Copied!';setTimeout(()=>btn.textContent='📋 Copy Prompt',2200);});}
+function cpPrompt(){navigator.clipboard.writeText(lastPrompt).then(()=>{document.getElementById('cpPromptBtn').textContent='✅ Copied!';setTimeout(()=>document.getElementById('cpPromptBtn').textContent='📋 Copy Full Prompt',2200);});}
+function cpStory(){navigator.clipboard.writeText(document.getElementById('storyOutput').innerText||'').then(()=>alert('✅ Story copied!'));}
+</script>
+</body>
+</html>
